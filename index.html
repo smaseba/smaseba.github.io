@@ -1,0 +1,1747 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Sistem Bukti Digital PKKS · SMA Serba Bakti Suryalaya</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/png" href="https://www.smaserbabakti.sch.id/media_library/images/d36db56b2b576963eda57c2de6a6ef08.png">
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; color: #1e293b; }
+    
+    /* Login Screen */
+    #loginScreen {
+      position: fixed; inset: 0;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 3000; padding: 16px;
+    }
+    .login-card {
+      background: #ffffff; border-radius: 16px;
+      width: 100%; max-width: 420px; padding: 32px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 300px; height: 100vh; position: fixed;
+      background: #0f172a; color: #cbd5e1;
+      padding: 20px; display: flex; flex-direction: column;
+      z-index: 1000; transition: transform 0.3s ease;
+    }
+    .menu-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px; border-radius: 8px;
+      color: #94a3b8; text-decoration: none; font-weight: 500; font-size: 13.5px;
+      margin-bottom: 4px; transition: all 0.2s; cursor: pointer;
+    }
+    .menu-item:hover, .menu-item.active { background: #1e293b; color: #ffffff; }
+    .menu-item.active { border-left: 3px solid #3b82f6; }
+    
+    /* Main Content */
+    .main { margin-left: 300px; padding: 24px 28px; min-height: 100vh; }
+    
+    /* Butir Card */
+    .butir-card {
+      background: white; border-radius: 12px;
+      border: 1px solid #e2e8f0; margin-bottom: 18px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .butir-header {
+      background: #f8fafc; padding: 14px 20px;
+      border-bottom: 1px solid #e2e8f0; border-radius: 12px 12px 0 0;
+    }
+    .bukti-row {
+      padding: 12px 20px; border-bottom: 1px solid #f1f5f9;
+      transition: all 0.15s;
+    }
+    .bukti-row:last-child { border-bottom: none; }
+    .bukti-row:hover { background: #f8fafc; }
+    .bukti-row.drag-over {
+      background: #eff6ff; outline: 2px dashed #2563eb; outline-offset: -4px;
+    }
+    .priority-badge {
+      background: #fef3c7; color: #b45309; border: 1px solid #fcd34d;
+      font-size: 11px; padding: 2px 8px; border-radius: 6px; font-weight: 600;
+    }
+    .pic-badge {
+      background: #e0e7ff; color: #3730a3;
+      font-size: 10.5px; padding: 2px 7px; border-radius: 5px; font-weight: 600;
+    }
+
+    #pageLoader {
+      position: fixed; inset: 0; background: rgba(255,255,255,0.92);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 2500;
+    }
+
+    @media (max-width: 992px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-left: 0; padding: 16px; }
+      .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 999; display: none; }
+      .overlay.show { display: block; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LAYAR LOGIN TERPADU -->
+  <div id="loginScreen">
+    <div class="login-card">
+      <div class="text-center mb-4">
+        <img src="https://www.smaserbabakti.sch.id/media_library/images/d36db56b2b576963eda57c2de6a6ef08.png" 
+             alt="Logo SMA Serba Bakti Suryalaya" 
+             class="mb-3" 
+             style="width: 84px; height: 84px; object-fit: contain;">
+        <h5 class="fw-bold text-dark mb-1">Portal Bukti Digital PKKS</h5>
+        <p class="text-muted small mb-0">SMA Serba Bakti Suryalaya · Tahun 2026</p>
+      </div>
+
+      <form id="loginForm">
+        <div class="mb-3">
+          <label class="form-label small fw-bold text-secondary">Username</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
+            <input type="text" class="form-control" id="loginUser" placeholder="Masukkan username..." required autocomplete="username">
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label small fw-bold text-secondary">Password / PIN</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light"><i class="bi bi-key"></i></span>
+            <input type="password" class="form-control" id="loginPass" placeholder="Masukkan password..." required autocomplete="current-password">
+            <button class="btn btn-outline-secondary" type="button" onclick="togglePassVisibility()">
+              <i class="bi bi-eye" id="eyeIcon"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="d-grid">
+          <button type="submit" class="btn btn-primary py-2.5 fw-bold rounded-3" id="btnLoginSubmit">
+            <i class="bi bi-box-arrow-in-right me-1"></i> Masuk ke Portal
+          </button>
+        </div>
+      </form>
+
+      <div class="mt-4 pt-3 border-top text-center">
+        <small class="text-muted d-block" style="font-size: 11px;">
+          Akses Terpadu: <strong>Admin</strong> · <strong>Tim Sekolah (6 Bidang PIC)</strong> · <strong>Pengawas</strong>
+        </small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Screen -->
+  <div id="pageLoader" class="d-none">
+    <div class="spinner-border text-primary" role="status"></div>
+    <p class="mt-3 fw-semibold text-secondary" id="loaderText">Menyelaraskan Daftar Bukti PKKS 2026...</p>
+  </div>
+
+  <div class="overlay" onclick="toggleSidebar()"></div>
+
+  <!-- APLIKASI UTAMA -->
+  <div id="appWrapper" class="d-none">
+    <!-- Sidebar Menu -->
+    <aside class="sidebar" id="sidebar">
+      <div class="d-flex align-items-center gap-3 mb-3 pb-3 border-bottom border-secondary border-opacity-25">
+        <div class="bg-white rounded-3 p-1 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px; flex-shrink: 0;">
+          <img src="https://www.smaserbabakti.sch.id/media_library/images/d36db56b2b576963eda57c2de6a6ef08.png" 
+               alt="Logo SMA Serba Bakti Suryalaya" 
+               style="width: 36px; height: 36px; object-fit: contain;">
+        </div>
+        <div class="overflow-hidden">
+          <h6 class="fw-bold mb-0 text-white text-truncate" title="SMA Serba Bakti Suryalaya">SMA SERBA BAKTI</h6>
+          <small class="text-info text-truncate d-block" style="font-size: 11px;" id="brandSubtitle">Suryalaya · PKKS 2026</small>
+        </div>
+      </div>
+
+      <!-- Kartu Profil Pengguna -->
+      <div class="mb-3 bg-dark p-3 rounded-3 border border-secondary border-opacity-25">
+        <div class="d-flex align-items-center justify-content-between mb-1">
+          <span class="badge bg-primary" id="userRoleBadge">TIM SEKOLAH</span>
+          <span class="text-muted" style="font-size: 11px;" id="userPicCodeBadge">PIC 1</span>
+        </div>
+        <div class="fw-bold text-white small text-truncate" id="loggedUserName">Nama Pengguna</div>
+        <div class="text-muted text-truncate" style="font-size: 11px;" id="loggedUserJabatan">Jabatan</div>
+
+        <div class="form-check form-switch mt-2 pt-2 border-top border-secondary border-opacity-25 mb-0 d-none" id="myTaskFilterBox">
+          <input class="form-check-input" type="checkbox" id="onlyMyTasksSwitch" onchange="renderContent()" checked>
+          <label class="form-check-label text-light" for="onlyMyTasksSwitch" style="font-size: 12px;">
+            Fokus hanya tugas bidang saya
+          </label>
+        </div>
+      </div>
+
+      <!-- Progress Keseluruhan -->
+      <div class="bg-dark bg-opacity-50 p-3 rounded-3 mb-3 border border-secondary border-opacity-25">
+        <div class="d-flex justify-content-between small mb-1">
+          <span class="text-light">Kesiapan Bukti</span>
+          <span class="fw-bold text-info" id="overallPercent">0%</span>
+        </div>
+        <div class="progress bg-secondary bg-opacity-25" style="height: 6px;">
+          <div id="overallBar" class="progress-bar bg-info" style="width: 0%"></div>
+        </div>
+        <small class="text-muted d-block mt-1" style="font-size: 11px;" id="overallCount">0 dari 164 dokumen</small>
+      </div>
+
+      <div class="flex-grow-1 overflow-auto">
+        <small class="text-uppercase text-muted fw-bold ps-2" style="font-size: 10px; letter-spacing: 1px;">Komponen Penilaian</small>
+        <div class="mt-2" id="categoryMenu"></div>
+      </div>
+
+      <div class="mt-auto pt-3 border-top border-secondary border-opacity-25">
+        <button class="btn btn-outline-info btn-sm w-100 mb-2 d-none" id="btnSetupFolders" onclick="setupFolders()">
+          <i class="bi bi-folder-plus me-1"></i> Buat Struktur Folder Drive
+        </button>
+
+        <button class="btn btn-outline-danger btn-sm w-100" onclick="logoutUser()">
+          <i class="bi bi-box-arrow-left me-1"></i> Keluar (Logout)
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <header class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-3 bg-white p-3 rounded-3 border shadow-sm">
+        <div class="d-flex align-items-center gap-3">
+          <button class="btn btn-light border d-lg-none" onclick="toggleSidebar()">
+            <i class="bi bi-list fs-4"></i>
+          </button>
+          <div>
+            <h5 class="fw-bold mb-0 text-dark" id="pageTitle">Semua Komponen PKKS · SMA Serba Bakti Suryalaya</h5>
+            <small class="text-muted" id="pageSubtitle">Tarik & lepas (Drag & Drop) file langsung ke baris kode bukti</small>
+          </div>
+        </div>
+        
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+          <div class="btn-group btn-group-sm d-none" id="supervisorViewToggle" role="group">
+            <button type="button" class="btn btn-primary active" id="btnViewCard" onclick="setLayoutMode('card')">
+              <i class="bi bi-card-list me-1"></i> Per Butir
+            </button>
+            <button type="button" class="btn btn-outline-primary" id="btnViewTable" onclick="setLayoutMode('table')">
+              <i class="bi bi-table me-1"></i> Daftar Isi Lengkap
+            </button>
+          </div>
+
+          <select class="form-select form-select-sm" id="statusFilter" style="width: auto;" onchange="renderContent()">
+            <option value="all">Semua Status</option>
+            <option value="uploaded">Sudah Diunggah</option>
+            <option value="missing">Belum Diunggah</option>
+            <option value="priority">Butir Utama (◆)</option>
+            <option value="verified" class="d-none" id="optVerified">✅ Sudah Sesuai</option>
+            <option value="clarify" class="d-none" id="optClarify">⚠️ Perlu Klarifikasi</option>
+          </select>
+
+          <div class="input-group input-group-sm" style="width: 220px;">
+            <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+            <input type="text" class="form-control" placeholder="Cari kode / dokumen..." id="searchInput" onkeyup="renderContent()">
+          </div>
+        </div>
+      </header>
+
+      <!-- Panel Rujukan Cepat Folder 0 -->
+      <div class="bg-white p-3 rounded-3 border shadow-sm mb-4" id="quickRefPanel">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="fw-bold small text-primary"><i class="bi bi-pin-angle-fill me-1"></i> Tautan Cepat Dokumen Umum (Folder 0) — Klik untuk Salin Rujukan:</span>
+          <small class="text-muted" style="font-size: 11px;">Dipakai bersama lintas komponen</small>
+        </div>
+        <div class="d-flex flex-wrap gap-2" id="quickRefList">
+          <span class="text-muted small fst-italic">Belum ada dokumen Folder 0 yang diunggah.</span>
+        </div>
+      </div>
+
+      <!-- Container Daftar Butir & Bukti -->
+      <div id="contentContainer"></div>
+    </main>
+  </div>
+
+  <!-- MODAL 1: UNGGAH / TAUTAN BUKTI -->
+  <div class="modal fade" id="actionModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg rounded-4">
+        <div class="modal-header bg-light border-bottom">
+          <div>
+            <span class="badge bg-primary mb-1" id="modalKodeBadge">A1-D1</span>
+            <span class="badge bg-secondary mb-1 ms-1" id="modalUploaderBadge">PIC</span>
+            <h6 class="modal-title fw-bold text-dark" id="modalDokumenTitle">Nama Dokumen</h6>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" id="btnCloseModal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <ul class="nav nav-pills nav-fill mb-3 bg-light p-1 rounded-3">
+            <li class="nav-item">
+              <button class="nav-link active small fw-semibold" id="tabFile" onclick="switchMode('file')">
+                <i class="bi bi-cloud-upload me-1"></i> Unggah Berkas Baru
+              </button>
+            </li>
+            <li class="nav-item">
+              <button class="nav-link small fw-semibold" id="tabLink" onclick="switchMode('link')">
+                <i class="bi bi-link-45deg me-1"></i> Tautan Rujukan
+              </button>
+            </li>
+          </ul>
+
+          <form id="buktiForm">
+            <input type="hidden" id="inpKodeBukti">
+            <input type="hidden" id="inpKomponenFolder">
+            <input type="hidden" id="inpButirKode">
+
+            <div id="fileSection">
+              <div class="mb-3">
+                <label class="form-label fw-bold text-muted small">Pilih File (Bisa lebih dari 1 file sekaligus)</label>
+                <input type="file" class="form-control" id="fileInput" multiple accept=".pdf,.jpg,.jpeg,.png,.mp4,.doc,.docx,.xls,.xlsx">
+                <div class="form-text text-muted" style="font-size: 11px;">
+                  PDF untuk dokumen bertanda tangan; JPG/MP4 untuk foto/video kegiatan (otomatis bertanggal).
+                </div>
+              </div>
+            </div>
+
+            <div id="linkSection" class="d-none">
+              <div class="mb-3">
+                <label class="form-label fw-bold text-muted small">Tautan Google Drive / Dokumen Rujukan</label>
+                <input type="url" class="form-control" id="linkInput" placeholder="https://drive.google.com/file/d/...">
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-bold text-muted small">Tambahan Label Spesifik (Opsional)</label>
+              <input type="text" class="form-control" id="inpExtraLabel" placeholder="Contoh: Semester-1 / Upacara-Pramuka / Kelas-XI" onkeyup="updatePreviewFileName()">
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-bold text-primary small"><i class="bi bi-magic me-1"></i> Pratinjau Nama Berkas Otomatis (Standar PKKS)</label>
+              <input type="text" class="form-control bg-light fw-semibold text-dark" id="inpFormattedName" required>
+              <div class="form-text" style="font-size: 11px;">Format: <code>[Kode]_[Nama-Baku]_[Tanggal/Urutan].[ext]</code></div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-bold text-muted small">Catatan / Keterangan (Opsional)</label>
+              <input type="text" class="form-control" id="inpKeterangan" placeholder="Contoh: Rujukan dari 0-03 KOSP">
+            </div>
+
+            <div id="progressContainer" class="d-none mt-3 p-3 bg-light rounded border">
+              <div class="d-flex justify-content-between mb-1">
+                <span class="small fw-bold text-primary" id="progressStatus">Mengunggah...</span>
+                <span class="small fw-bold" id="progressPercent">0%</span>
+              </div>
+              <div class="progress" style="height: 8px;">
+                <div id="progressBar" class="progress-bar progress-bar-striped progress-bar-animated" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="d-grid mt-4">
+              <button type="submit" class="btn btn-primary py-2 fw-bold" id="btnSubmit">Simpan Bukti</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: PRATINJAU & TELAAH DOKUMEN -->
+  <div class="modal fade" id="previewModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered" style="height: 92vh;">
+      <div class="modal-content h-100 border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="modal-header bg-dark text-white py-2 px-3">
+          <div class="d-flex align-items-center gap-2 text-truncate">
+            <span class="badge bg-info text-dark" id="prevKode">A1-D1</span>
+            <span class="fw-semibold small text-truncate" id="prevTitle">Nama Dokumen</span>
+          </div>
+          <div class="d-flex gap-2 align-items-center">
+            <a id="prevExternalBtn" href="#" target="_blank" class="btn btn-sm btn-outline-light">
+              <i class="bi bi-box-arrow-up-right me-1"></i> Tab Baru
+            </a>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+        </div>
+        <div class="modal-body p-0 bg-secondary bg-opacity-10 position-relative">
+          <iframe id="drivePreviewFrame" src="" style="width:100%; height:100%; border:none;"></iframe>
+        </div>
+        <div class="modal-footer bg-white border-top py-2 px-3 justify-content-between d-none" id="supervisorReviewBar">
+          <input type="hidden" id="revDocId">
+          <div class="d-flex flex-wrap align-items-center gap-2 flex-grow-1">
+            <span class="fw-bold small text-dark"><i class="bi bi-pencil-square text-primary me-1"></i> Hasil Telaah:</span>
+            <select class="form-select form-select-sm" id="revStatus" style="width: 185px;">
+              <option value="Sesuai">✅ Sesuai / Memenuhi</option>
+              <option value="Perlu Klarifikasi">⚠️ Perlu Klarifikasi</option>
+              <option value="Belum Lengkap">❌ Belum Lengkap</option>
+            </select>
+            <input type="text" class="form-control form-control-sm" id="revNote" style="min-width: 240px; flex: 1;" placeholder="Tulis catatan rekomendasi/klarifikasi pengawas...">
+          </div>
+          <button class="btn btn-sm btn-success fw-semibold px-3" id="btnSaveReview" onclick="submitSupervisorReview()">
+            <i class="bi bi-check-lg me-1"></i> Simpan Telaah
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <script>
+    // =========================================================================
+    // WAJIB DIISI: TEMPEL URL WEB APP GOOGLE APPS SCRIPT ANDA DI BAWAH INI
+    // =========================================================================
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbyEhKweU1ilniJjLFk0gNfQI44F7l1YPcQ-T9GnxKp_0oKMu-HdSSz2sZHnhunHeK_-/exec";
+    const SCHOOL_NAME = "SMA Serba Bakti Suryalaya";
+
+    // --- 6 BIDANG PIC SESUAI DOKUMEN PEMETAAN TERBARU ---
+    const PIC_PROFILES = {
+      "PIC1": { name: "Kepala Sekolah", label: "PIC 1 · Kepala Sekolah" },
+      "PIC2": { name: "Wakasek Bidang Kurikulum", label: "PIC 2 · Kurikulum" },
+      "PIC3": { name: "Wakasek Bidang Kesiswaan", label: "PIC 3 · Kesiswaan" },
+      "PIC4": { name: "Wakasek Bidang Humas", label: "PIC 4 · Humas" },
+      "PIC5": { name: "Wakasek Bidang Sarpras", label: "PIC 5 · Sarpras" },
+      "PIC6": { name: "Kepala Tata Usaha & Bendahara", label: "PIC 6 · KTU & Bendahara" }
+    };
+
+    // --- MASTER DATA 164 DOKUMEN PKKS SMA 2026 (PEMETAAN PER DOKUMEN) ---
+    const PKKS_DATA = [
+      {
+        komponenId: "0",
+        folderName: "00_Dokumen-Umum-Sekolah",
+        title: "Folder 0 · Dokumen Umum Sekolah",
+        subtitle: "Dokumen rujukan utama yang sering diminta pada banyak butir",
+        butirs: [
+          {
+            kode: "0",
+            judul: "Dokumen Rujukan Umum Sekolah",
+            prioritas: false,
+            items: [
+              { kode: "0-01", pic: "PIC1", nama: "SK penugasan kepala sekolah yang berlaku", slug: "SK-Penugasan-Kepala-Sekolah" },
+              { kode: "0-02", pic: "PIC6", nama: "Profil sekolah dan struktur organisasi", slug: "Profil-Sekolah-dan-Struktur-Organisasi" },
+              { kode: "0-03", pic: "PIC2", nama: "Kurikulum Operasional Satuan Pendidikan (KOSP) tahun berjalan", slug: "KOSP-Tahun-Berjalan" },
+              { kode: "0-04", pic: "PIC6", nama: "RKJM, RKT, dan RKAS yang disahkan", slug: "RKJM-RKT-RKAS-Disahkan" },
+              { kode: "0-05", pic: "PIC1", nama: "Rapor Pendidikan dan hasil Perencanaan Berbasis Data (PBD)", slug: "Rapor-Pendidikan-dan-PBD" },
+              { kode: "0-06", pic: "PIC6", nama: "Data guru, tendik, dan murid (Dapodik mutakhir)", slug: "Data-Dapodik-Mutakhir" },
+              { kode: "0-07", pic: "PIC3", nama: "Program penguatan karakter Gapura Pancawaluya", slug: "Program-Gapura-Pancawaluya" },
+              { kode: "0-08", pic: "PIC1", nama: "Surat tugas dan jadwal PKKS dari Cabang Dinas", slug: "Surat-Tugas-Jadwal-PKKS" }
+            ]
+          }
+        ]
+      },
+      {
+        komponenId: "A",
+        folderName: "A_Kompetensi-Kepribadian",
+        title: "Folder A · Kompetensi Kepribadian",
+        subtitle: "Integritas, keteladanan, pengembangan diri, dan penjaminan mutu",
+        butirs: [
+          {
+            kode: "A1", prioritas: true,
+            judul: "Bertindak jujur dan bebas konflik kepentingan dalam pengambilan keputusan serta pengadaan barang/jasa sekolah",
+            items: [
+              { kode: "A1-D1", pic: "PIC1", nama: "Pakta integritas kepala sekolah dan warga sekolah", slug: "Pakta-integritas" },
+              { kode: "A1-D2", pic: "PIC6", nama: "SOP pengadaan barang/jasa dan dokumen pemilihan penyedia", slug: "SOP-pengadaan-barang-jasa" },
+              { kode: "A1-D3", pic: "PIC1", nama: "Notulen rapat pengambilan keputusan", slug: "Notulen-rapat-keputusan" },
+              { kode: "A1-D4", pic: "PIC4", nama: "Rekap kanal pengaduan", slug: "Rekap-kanal-pengaduan" }
+            ]
+          },
+          {
+            kode: "A2", prioritas: false,
+            judul: "Menjadi teladan dalam ketaatan beribadah, disiplin, dan kepatuhan pada aturan serta kode etik",
+            items: [
+              { kode: "A2-D1", pic: "PIC6", nama: "Rekap presensi kepala sekolah", slug: "Rekap-presensi-kepsek" },
+              { kode: "A2-D2", pic: "PIC1", nama: "Dokumentasi kehadiran kepala sekolah dalam ibadah dan upacara", slug: "Dokumentasi-ibadah-upacara" },
+              { kode: "A2-D3", pic: "PIC3", nama: "Kode etik dan tata tertib warga sekolah", slug: "Kode-etik-tata-tertib" }
+            ]
+          },
+          {
+            kode: "A3", prioritas: false,
+            judul: "Mengendalikan emosi dan menghargai keberagaman agama, suku, budaya, dan kondisi warga sekolah",
+            items: [
+              { kode: "A3-D1", pic: "PIC1", nama: "Hasil survei atau umpan balik warga sekolah tentang sikap kepala sekolah", slug: "Survei-sikap-kepsek" }
+            ]
+          },
+          {
+            kode: "A4", prioritas: false,
+            judul: "Menyusun dan melaksanakan rencana pengembangan diri berdasarkan hasil refleksi/penilaian kinerja",
+            items: [
+              { kode: "A4-D1", pic: "PIC1", nama: "Rencana pengembangan diri kepala sekolah", slug: "Rencana-pengembangan-diri" },
+              { kode: "A4-D2", pic: "PIC1", nama: "Sertifikat pelatihan/diklat", slug: "Sertifikat-pelatihan-diklat" },
+              { kode: "A4-D3", pic: "PIC1", nama: "Riwayat belajar di Ruang GTK", slug: "Riwayat-belajar-Ruang-GTK" },
+              { kode: "A4-D4", pic: "PIC1", nama: "Hasil penilaian kinerja tahun lalu", slug: "Hasil-penilaian-kinerja" }
+            ]
+          },
+          {
+            kode: "A5", prioritas: false,
+            judul: "Aktif dalam komunitas belajar/forum kepala sekolah (KKKS/MKKS) dan berbagi praktik baik",
+            items: [
+              { kode: "A5-D1", pic: "PIC1", nama: "Daftar hadir MKKS/komunitas belajar", slug: "Daftar-hadir-MKKS" },
+              { kode: "A5-D2", pic: "PIC1", nama: "Materi atau publikasi praktik baik", slug: "Materi-praktik-baik" },
+              { kode: "A5-D3", pic: "PIC1", nama: "Surat tugas sebagai narasumber", slug: "Surat-tugas-narasumber" }
+            ]
+          },
+          {
+            kode: "A6", prioritas: false,
+            judul: "Menerima umpan balik dan melakukan refleksi untuk perbaikan kepemimpinan",
+            items: [
+              { kode: "A6-D1", pic: "PIC1", nama: "Jurnal refleksi kepemimpinan", slug: "Jurnal-refleksi-kepemimpinan" },
+              { kode: "A6-D2", pic: "PIC1", nama: "Laporan hasil supervisi pengawas sebelumnya", slug: "Laporan-supervisi-pengawas" },
+              { kode: "A6-D3", pic: "PIC1", nama: "Bukti tindak lanjut rekomendasi", slug: "Bukti-tindak-lanjut" }
+            ]
+          },
+          {
+            kode: "A7", prioritas: false,
+            judul: "Memimpin siklus penjaminan mutu internal: menetapkan standar mutu sekolah, melaksanakan, mengevaluasi, dan meningkatkannya bersama warga sekolah",
+            items: [
+              { kode: "A7-D1", pic: "PIC1", nama: "Dokumen standar mutu sekolah", slug: "Dokumen-standar-mutu" },
+              { kode: "A7-D2", pic: "PIC1", nama: "Laporan evaluasi diri sekolah", slug: "Laporan-evaluasi-diri-sekolah" },
+              { kode: "A7-D3", pic: "PIC1", nama: "SK tim penjaminan mutu", slug: "SK-tim-penjaminan-mutu" },
+              { kode: "A7-D4", pic: "PIC1", nama: "Rencana dan laporan pemenuhan standar mutu", slug: "Rencana-laporan-mutu" }
+            ]
+          },
+          {
+            kode: "A8", prioritas: false,
+            judul: "Mengambil keputusan dengan mengutamakan kepentingan dan kesejahteraan murid",
+            items: [
+              { kode: "A8-D1", pic: "PIC3", nama: "Notulen rapat yang melibatkan OSIS/MPK", slug: "Notulen-rapat-OSIS-MPK" },
+              { kode: "A8-D2", pic: "PIC3", nama: "Kebijakan sekolah terkait murid", slug: "Kebijakan-sekolah-murid" },
+              { kode: "A8-D3", pic: "PIC3", nama: "Hasil survei atau aspirasi murid", slug: "Hasil-survei-aspirasi-murid" }
+            ]
+          },
+          {
+            kode: "A9", prioritas: false,
+            judul: "Bertanggung jawab atas hasil kerja dan menjalankan tugas dengan etos kerja tinggi",
+            items: [
+              { kode: "A9-D1", pic: "PIC1", nama: "Laporan kinerja/SKP kepala sekolah", slug: "Laporan-kinerja-SKP" },
+              { kode: "A9-D2", pic: "PIC1", nama: "Agenda kerja dan tenggat tugas kepala sekolah", slug: "Agenda-kerja-kepsek" },
+              { kode: "A9-D3", pic: "PIC1", nama: "Laporan tahunan kepala sekolah", slug: "Laporan-tahunan-kepsek" }
+            ]
+          }
+        ]
+      },
+      {
+        komponenId: "B",
+        folderName: "B_Kompetensi-Sosial",
+        title: "Folder B · Kompetensi Sosial",
+        subtitle: "Komunikasi, kolaborasi, kemitraan, dan Budaya Sekolah Aman & Nyaman",
+        butirs: [
+          {
+            kode: "B1", prioritas: false,
+            judul: "Menyampaikan informasi dan kebijakan secara jelas, tepat waktu, dan melalui saluran yang terjangkau semua warga sekolah",
+            items: [
+              { kode: "B1-D1", pic: "PIC4", nama: "Notulen rapat dan surat edaran sekolah", slug: "Notulen-dan-surat-edaran" },
+              { kode: "B1-D2", pic: "PIC4", nama: "Arsip grup komunikasi resmi", slug: "Arsip-grup-komunikasi" },
+              { kode: "B1-D3", pic: "PIC4", nama: "Papan informasi/laman sekolah", slug: "Papan-informasi-laman" }
+            ]
+          },
+          {
+            kode: "B2", prioritas: false,
+            judul: "Melibatkan guru dan tenaga kependidikan dalam perencanaan dan pengambilan keputusan",
+            items: [
+              { kode: "B2-D1", pic: "PIC1", nama: "Notulen rapat dinas dan rapat perencanaan", slug: "Notulen-rapat-dinas" },
+              { kode: "B2-D2", pic: "PIC1", nama: "SK tim kerja/kepanitiaan", slug: "SK-tim-kerja-kepanitiaan" },
+              { kode: "B2-D3", pic: "PIC1", nama: "Catatan usulan dan tindak lanjutnya", slug: "Catatan-usulan-tindak-lanjut" }
+            ]
+          },
+          {
+            kode: "B3", prioritas: false,
+            judul: "Mengelola perbedaan pendapat dan konflik secara adil dan solutif",
+            items: [
+              { kode: "B3-D1", pic: "PIC1", nama: "Catatan penanganan konflik", slug: "Catatan-penanganan-konflik" },
+              { kode: "B3-D2", pic: "PIC1", nama: "Berita acara mediasi", slug: "Berita-acara-mediasi" },
+              { kode: "B3-D3", pic: "PIC1", nama: "Notulen kesepakatan", slug: "Notulen-kesepakatan" }
+            ]
+          },
+          {
+            kode: "B4", prioritas: false,
+            judul: "Menjalin kerja sama tertulis dengan mitra strategis SMA (perguruan tinggi, puskesmas, BNN/kepolisian, instansi, DUDI, ikatan alumni)",
+            items: [
+              { kode: "B4-D1", pic: "PIC4", nama: "MoU/PKS dengan mitra (PT, puskesmas, BNN, DUDI, alumni)", slug: "MoU-PKS-mitra-strategis" },
+              { kode: "B4-D2", pic: "PIC4", nama: "Dokumentasi kegiatan kemitraan", slug: "Dokumentasi-kemitraan" },
+              { kode: "B4-D3", pic: "PIC4", nama: "Laporan hasil kerja sama", slug: "Laporan-hasil-kerja-sama" }
+            ]
+          },
+          {
+            kode: "B5", prioritas: false,
+            judul: "Berperan aktif dalam MKKS SMA, forum Cabang Dinas Pendidikan, dan jejaring profesi",
+            items: [
+              { kode: "B5-D1", pic: "PIC1", nama: "Undangan dan daftar hadir MKKS/forum KCD", slug: "Undangan-daftar-hadir-KCD" },
+              { kode: "B5-D2", pic: "PIC1", nama: "Notulen kontribusi", slug: "Notulen-kontribusi-forum" },
+              { kode: "B5-D3", pic: "PIC1", nama: "Program kolaborasi antarsekolah", slug: "Program-kolaborasi-antarsekolah" }
+            ]
+          },
+          {
+            kode: "B6", prioritas: false,
+            judul: "Menggerakkan partisipasi komite dan masyarakat sesuai aturan, tanpa pungutan yang memberatkan",
+            items: [
+              { kode: "B6-D1", pic: "PIC4", nama: "Notulen rapat komite", slug: "Notulen-rapat-komite" },
+              { kode: "B6-D2", pic: "PIC4", nama: "Laporan sumbangan/penggalangan dana", slug: "Laporan-sumbangan-dana" },
+              { kode: "B6-D3", pic: "PIC6", nama: "RKAS dan bukti persetujuan komite", slug: "RKAS-persetujuan-komite" }
+            ]
+          },
+          {
+            kode: "B7", prioritas: true,
+            judul: "Menyelenggarakan Budaya Sekolah Aman dan Nyaman (Permendikdasmen 6/2026): tata kelola, edukasi warga sekolah, penguatan peran warga sekolah, serta mekanisme pelaporan dan penanganan kekerasan/perundungan, termasuk di ruang digital",
+            items: [
+              { kode: "B7-D1", pic: "PIC3", nama: "Program Budaya Sekolah Aman dan Nyaman", slug: "Program-Sekolah-Aman-Nyaman" },
+              { kode: "B7-D2", pic: "PIC3", nama: "SOP dan rekap kanal pelaporan kekerasan", slug: "SOP-kanal-pelaporan-kekerasan" },
+              { kode: "B7-D3", pic: "PIC3", nama: "Rekap kasus dan tindak lanjut", slug: "Rekap-kasus-tindak-lanjut" },
+              { kode: "B7-D4", pic: "PIC3", nama: "Dokumen koordinasi dengan Pokja daerah", slug: "Koordinasi-Pokja-daerah" }
+            ]
+          },
+          {
+            kode: "B8", prioritas: false,
+            judul: "Memberi layanan ramah dan non-diskriminatif bagi murid berkebutuhan khusus dan murid dari latar belakang beragam",
+            items: [
+              { kode: "B8-D1", pic: "PIC3", nama: "Data murid berkebutuhan khusus", slug: "Data-murid-berkebutuhan-khusus" },
+              { kode: "B8-D2", pic: "PIC3", nama: "Program/akomodasi layanan inklusif", slug: "Program-layanan-inklusif" },
+              { kode: "B8-D3", pic: "PIC3", nama: "Catatan perkembangan murid", slug: "Catatan-perkembangan-murid" }
+            ]
+          },
+          {
+            kode: "B9", prioritas: false,
+            judul: "Bersikap responsif terhadap keluhan dan aspirasi warga sekolah serta masyarakat",
+            items: [
+              { kode: "B9-D1", pic: "PIC4", nama: "Buku/rekap aduan", slug: "Buku-rekap-aduan" },
+              { kode: "B9-D2", pic: "PIC4", nama: "Bukti tanggapan dan tindak lanjut", slug: "Bukti-tanggapan-aduan" },
+              { kode: "B9-D3", pic: "PIC4", nama: "Laporan balik kepada pengadu", slug: "Laporan-balik-pengadu" }
+            ]
+          }
+        ]
+      },
+      {
+        komponenId: "C",
+        folderName: "C_Kompetensi-Profesional",
+        title: "Folder C · Kompetensi Profesional",
+        subtitle: "Visi-misi, pembelajaran mendalam, PBD, keuangan BOSP, SDM, dan inovasi",
+        butirs: [
+          {
+            kode: "C1", prioritas: false,
+            judul: "Merumuskan visi, misi, dan tujuan secara partisipatif berdasarkan data Rapor Pendidikan dan konteks sekolah, serta menyosialisasikannya hingga dipahami dan dijalankan warga sekolah",
+            items: [
+              { kode: "C1-D1", pic: "PIC1", nama: "Dokumen visi, misi, tujuan sekolah", slug: "Dokumen-visi-misi-tujuan" },
+              { kode: "C1-D2", pic: "PIC2", nama: "KOSP dan RKS", slug: "KOSP-dan-RKS" },
+              { kode: "C1-D3", pic: "PIC1", nama: "Notulen penyusunan partisipatif", slug: "Notulen-penyusunan-visi-misi" },
+              { kode: "C1-D4", pic: "PIC1", nama: "Rapor Pendidikan", slug: "Rapor-Pendidikan" },
+              { kode: "C1-D5", pic: "PIC1", nama: "Bahan sosialisasi visi-misi", slug: "Bahan-sosialisasi-visi-misi" }
+            ]
+          },
+          {
+            kode: "C2", prioritas: false,
+            judul: "Menumbuhkan budaya belajar murid melalui program literasi dan numerasi serta pembiasaan membaca",
+            items: [
+              { kode: "C2-D1", pic: "PIC2", nama: "Program literasi dan numerasi sekolah", slug: "Program-literasi-numerasi" },
+              { kode: "C2-D2", pic: "PIC2", nama: "Jadwal pembiasaan membaca", slug: "Jadwal-pembiasaan-membaca" },
+              { kode: "C2-D3", pic: "PIC2", nama: "Karya literasi murid", slug: "Karya-literasi-murid" },
+              { kode: "C2-D4", pic: "PIC2", nama: "Capaian literasi-numerasi Rapor Pendidikan", slug: "Capaian-litnum-Rapor-Pendidikan" }
+            ]
+          },
+          {
+            kode: "C3", prioritas: false,
+            judul: "Menyediakan ruang dan sumber belajar (perpustakaan, laboratorium, pojok baca, sumber digital) yang terawat dan dimanfaatkan untuk pembelajaran beragam",
+            items: [
+              { kode: "C3-D1", pic: "PIC5", nama: "Inventaris perpustakaan, laboratorium, dan sumber belajar", slug: "Inventaris-perpus-lab" },
+              { kode: "C3-D2", pic: "PIC5", nama: "Jadwal pemanfaatan ruang", slug: "Jadwal-pemanfaatan-ruang" },
+              { kode: "C3-D3", pic: "PIC5", nama: "Daftar pengunjung perpustakaan", slug: "Daftar-pengunjung-perpus" },
+              { kode: "C3-D4", pic: "PIC5", nama: "Daftar sumber belajar digital", slug: "Daftar-sumber-belajar-digital" }
+            ]
+          },
+          {
+            kode: "C4", prioritas: false,
+            judul: "Memastikan iklim kelas yang aman secara psikologis dan partisipatif: murid dihargai, berani bertanya dan berpendapat, dan iklim kelas dipantau melalui survei",
+            items: [
+              { kode: "C4-D1", pic: "PIC2", nama: "Hasil survei iklim kelas", slug: "Hasil-survei-iklim-kelas" },
+              { kode: "C4-D2", pic: "PIC2", nama: "Rencana tindak lanjut hasil survei", slug: "RTL-survei-iklim-kelas" },
+              { kode: "C4-D3", pic: "PIC2", nama: "Catatan observasi kelas", slug: "Catatan-observasi-kelas" }
+            ]
+          },
+          {
+            kode: "C5", prioritas: false,
+            judul: "Memimpin penyusunan dan peninjauan KOSP SMA, termasuk pengaturan mata pelajaran pilihan kelas XI–XII berdasarkan pemetaan minat murid dan layanan BK peminatan",
+            items: [
+              { kode: "C5-D1", pic: "PIC2", nama: "KOSP tahun berjalan", slug: "KOSP-tahun-berjalan" },
+              { kode: "C5-D2", pic: "PIC2", nama: "Peta pilihan mapel kelas XI–XII", slug: "Peta-pilihan-mapel-XI-XII" },
+              { kode: "C5-D3", pic: "PIC2", nama: "Hasil pemetaan minat murid oleh BK", slug: "Pemetaan-minat-murid-BK" },
+              { kode: "C5-D4", pic: "PIC2", nama: "Notulen peninjauan KOSP", slug: "Notulen-peninjauan-KOSP" }
+            ]
+          },
+          {
+            kode: "C6", prioritas: false,
+            judul: "Melaksanakan supervisi/observasi pembelajaran terencana dan memberi umpan balik",
+            items: [
+              { kode: "C6-D1", pic: "PIC2", nama: "Program supervisi akademik", slug: "Program-supervisi-akademik" },
+              { kode: "C6-D2", pic: "PIC2", nama: "Instrumen dan hasil observasi kelas", slug: "Instrumen-hasil-observasi" },
+              { kode: "C6-D3", pic: "PIC2", nama: "Catatan umpan balik dan tindak lanjut", slug: "Catatan-umpan-balik-supervisi" }
+            ]
+          },
+          {
+            kode: "C7", prioritas: false,
+            judul: "Mendorong pembelajaran yang berkesadaran, bermakna, dan menggembirakan (pembelajaran mendalam, Permendikdasmen 13/2025) untuk mencapai 8 dimensi profil lulusan",
+            items: [
+              { kode: "C7-D1", pic: "PIC2", nama: "Modul ajar/RPP pembelajaran mendalam", slug: "Modul-ajar-pembelajaran-mendalam" },
+              { kode: "C7-D2", pic: "PIC2", nama: "Dokumentasi projek lintas mapel", slug: "Dokumentasi-projek-lintas-mapel" },
+              { kode: "C7-D3", pic: "PIC2", nama: "Karya murid", slug: "Karya-murid" }
+            ]
+          },
+          {
+            kode: "C8", prioritas: false,
+            judul: "Menggunakan data Rapor Pendidikan, hasil TKA, dan asesmen sekolah untuk perencanaan berbasis data (PBD) yang dituangkan dalam RKS/RKT dan RKAS",
+            items: [
+              { kode: "C8-D1", pic: "PIC1", nama: "Rapor Pendidikan", slug: "Rapor-Pendidikan" },
+              { kode: "C8-D2", pic: "PIC2", nama: "Analisis hasil TKA", slug: "Analisis-hasil-TKA" },
+              { kode: "C8-D3", pic: "PIC1", nama: "Dokumen PBD", slug: "Dokumen-PBD" },
+              { kode: "C8-D4", pic: "PIC6", nama: "RKAS yang memuat prioritas PBD", slug: "RKAS-prioritas-PBD" },
+              { kode: "C8-D5", pic: "PIC1", nama: "RKS empat tahun", slug: "RKS-empat-tahun" }
+            ]
+          },
+          {
+            kode: "C9", prioritas: true,
+            judul: "Mengelola keuangan (BOSP dan sumber lain) secara transparan dan akuntabel",
+            items: [
+              { kode: "C9-D1", pic: "PIC6", nama: "Laporan penggunaan BOSP (ARKAS)", slug: "Laporan-BOSP-ARKAS" },
+              { kode: "C9-D2", pic: "PIC6", nama: "Buku kas dan bukti transaksi", slug: "Buku-kas-bukti-transaksi" },
+              { kode: "C9-D3", pic: "PIC6", nama: "Laporan hasil audit/pemeriksaan", slug: "Laporan-hasil-audit" },
+              { kode: "C9-D4", pic: "PIC6", nama: "Publikasi di papan informasi", slug: "Publikasi-keuangan-papan-info" }
+            ]
+          },
+          {
+            kode: "C10", prioritas: false,
+            judul: "Mengelola dan mengembangkan SDM sebagai Pejabat Penilai Kinerja guru (pembagian tugas, dialog dan penilaian kinerja, pengembangan kompetensi)",
+            items: [
+              { kode: "C10-D1", pic: "PIC2", nama: "SK pembagian tugas mengajar", slug: "SK-pembagian-tugas-mengajar" },
+              { kode: "C10-D2", pic: "PIC1", nama: "SKP dan catatan dialog kinerja guru", slug: "SKP-dialog-kinerja-guru" },
+              { kode: "C10-D3", pic: "PIC2", nama: "Program pengembangan kompetensi guru", slug: "Program-pengembangan-kompetensi" }
+            ]
+          },
+          {
+            kode: "C11", prioritas: false,
+            judul: "Mengelola sarpras dan administrasi (Dapodik, aset, persuratan) tertib dan mutakhir",
+            items: [
+              { kode: "C11-D1", pic: "PIC6", nama: "Data Dapodik", slug: "Data-Dapodik" },
+              { kode: "C11-D2", pic: "PIC6", nama: "Kartu inventaris barang (KIB)", slug: "Kartu-inventaris-barang-KIB" },
+              { kode: "C11-D3", pic: "PIC6", nama: "Arsip persuratan dan buku agenda", slug: "Arsip-persuratan-agenda" }
+            ]
+          },
+          {
+            kode: "C12", prioritas: false,
+            judul: "Melibatkan orang tua, perguruan tinggi, alumni, dan masyarakat dalam dukungan belajar murid serta perencanaan studi lanjut dan karier",
+            items: [
+              { kode: "C12-D1", pic: "PIC4", nama: "Notulen pertemuan orang tua", slug: "Notulen-pertemuan-ortu" },
+              { kode: "C12-D2", pic: "PIC2", nama: "Laporan hasil belajar", slug: "Laporan-hasil-belajar" },
+              { kode: "C12-D3", pic: "PIC3", nama: "Catatan konsultasi BK dengan orang tua", slug: "Catatan-konsultasi-BK-ortu" },
+              { kode: "C12-D4", pic: "PIC4", nama: "Dokumentasi kelas inspirasi/kunjungan PT", slug: "Dokumentasi-kelas-inspirasi" },
+              { kode: "C12-D5", pic: "PIC3", nama: "Data penelusuran lulusan", slug: "Data-penelusuran-lulusan" }
+            ]
+          },
+          {
+            kode: "C13", prioritas: false,
+            judul: "Mengembangkan inovasi program/layanan dan pemanfaatan teknologi digital, termasuk koding dan kecerdasan artifisial yang aman dan etis",
+            items: [
+              { kode: "C13-D1", pic: "PIC1", nama: "Dokumen program inovasi", slug: "Dokumen-program-inovasi" },
+              { kode: "C13-D2", pic: "PIC2", nama: "Program koding dan kecerdasan artifisial", slug: "Program-koding-dan-AI" },
+              { kode: "C13-D3", pic: "PIC3", nama: "Aturan penggunaan gawai dan teknologi", slug: "Aturan-penggunaan-gawai" }
+            ]
+          },
+          {
+            kode: "C14", prioritas: false,
+            judul: "Menumbuhkan jiwa kewirausahaan murid melalui projek kewirausahaan, produk kreatif, atau unit usaha sekolah",
+            items: [
+              { kode: "C14-D1", pic: "PIC2", nama: "Program kewirausahaan murid", slug: "Program-kewirausahaan-murid" },
+              { kode: "C14-D2", pic: "PIC2", nama: "Dokumentasi produk murid", slug: "Dokumentasi-produk-murid" },
+              { kode: "C14-D3", pic: "PIC2", nama: "Laporan kegiatan dan mitra", slug: "Laporan-kegiatan-mitra-wirausaha" }
+            ]
+          }
+        ]
+      },
+      {
+        komponenId: "D",
+        folderName: "D_Gapura-Pancawaluya",
+        title: "Folder D · Gapura Pancawaluya",
+        subtitle: "13 Langkah implementasi penguatan karakter & lingkungan sekolah",
+        butirs: [
+          {
+            kode: "D1", prioritas: false,
+            judul: "Memastikan sarana prasarana, khususnya toilet murid, bersih, memadai, dan terpelihara melalui pemeliharaan yang terencana (Langkah 1)",
+            items: [
+              { kode: "D1-D1", pic: "PIC5", nama: "Jadwal piket dan lembar kontrol kebersihan toilet", slug: "Jadwal-kontrol-kebersihan-toilet" },
+              { kode: "D1-D2", pic: "PIC6", nama: "Data sarpras/Dapodik: rasio toilet:murid", slug: "Rasio-toilet-murid-Dapodik" },
+              { kode: "D1-D3", pic: "PIC5", nama: "Buku laporan kerusakan", slug: "Buku-laporan-kerusakan" },
+              { kode: "D1-D4", pic: "PIC6", nama: "RKAS pos pemeliharaan dan realisasinya", slug: "RKAS-pos-pemeliharaan" }
+            ]
+          },
+          {
+            kode: "D2", prioritas: false,
+            judul: "Meningkatkan mutu guru yang adaptif terhadap tumbuh kembang murid melalui IHT Pancawaluya, komunitas belajar, disiplin positif, dan supervisi akademik (Langkah 2)",
+            items: [
+              { kode: "D2-D1", pic: "PIC2", nama: "Laporan IHT (Nota Dinas 343/TU.04/SEKRE), daftar hadir", slug: "Laporan-IHT-Pancawaluya" },
+              { kode: "D2-D2", pic: "PIC2", nama: "Jadwal dan notulen komunitas belajar", slug: "Jadwal-notulen-kombel" },
+              { kode: "D2-D3", pic: "PIC2", nama: "Lembar observasi kelas", slug: "Lembar-observasi-kelas" },
+              { kode: "D2-D4", pic: "PIC2", nama: "Sampel modul ajar dari 3 mata pelajaran, laporan supervisi", slug: "Sampel-modul-ajar-3-mapel" }
+            ]
+          },
+          {
+            kode: "D3", prioritas: true,
+            judul: "Meniadakan piknik berkedok study tour yang membebani orang tua dan menggantinya dengan kegiatan inovatif yang terintegrasi kokurikuler (Langkah 3)",
+            items: [
+              { kode: "D3-D1", pic: "PIC2", nama: "Kalender pendidikan, surat izin kegiatan", slug: "Kaldik-surat-izin-kegiatan" },
+              { kode: "D3-D2", pic: "PIC2", nama: "Program dan jadwal kegiatan", slug: "Program-jadwal-kokurikuler" },
+              { kode: "D3-D3", pic: "PIC2", nama: "Dokumen kokurikuler, daftar keterlibatan per kelas", slug: "Dokumen-kokurikuler-per-kelas" },
+              { kode: "D3-D4", pic: "PIC2", nama: "Laporan projek, refleksi murid", slug: "Laporan-projek-refleksi-murid" }
+            ]
+          },
+          {
+            kode: "D4", prioritas: true,
+            judul: "Menyelenggarakan pelepasan kelas XII di lingkungan sekolah, tanpa pungutan wajib, sederhana, dan bermakna akademik sesuai SE Disdik 23016/PW.01/SEKRE (Langkah 4)",
+            items: [
+              { kode: "D4-D1", pic: "PIC3", nama: "Undangan, surat izin kegiatan", slug: "Undangan-izin-pelepasan-XII" },
+              { kode: "D4-D2", pic: "PIC6", nama: "Notulen rapat komite, laporan keuangan kegiatan", slug: "Notulen-komite-keuangan-pelepasan" },
+              { kode: "D4-D3", pic: "PIC3", nama: "Susunan acara, rincian biaya", slug: "Susunan-acara-rincian-biaya" },
+              { kode: "D4-D4", pic: "PIC3", nama: "Laporan kegiatan", slug: "Laporan-kegiatan-pelepasan" }
+            ]
+          },
+          {
+            kode: "D5", prioritas: false,
+            judul: "Membiasakan murid membawa bekal, hemat jajan, dan menabung, serta mengelola Makan Bergizi Gratis (MBG) secara aman (Langkah 5)",
+            items: [
+              { kode: "D5-D1", pic: "PIC3", nama: "Program/imbauan sekolah, rekap survei bekal per kelas", slug: "Program-rekap-survei-bekal" },
+              { kode: "D5-D2", pic: "PIC3", nama: "Rekap tabungan per kelas, kerja sama dengan bank/koperasi sekolah", slug: "Rekap-tabungan-per-kelas" },
+              { kode: "D5-D3", pic: "PIC3", nama: "SOP MBG sekolah, buku catatan penerimaan dan keluhan", slug: "SOP-MBG-catatan-penerimaan" },
+              { kode: "D5-D4", pic: "PIC3", nama: "Materi dan jadwal edukasi, bahan dari bank/OJK/Puskesmas", slug: "Materi-edukasi-OJK-Puskesmas" }
+            ]
+          },
+          {
+            kode: "D6", prioritas: false,
+            judul: "Menegakkan tertib berkendara: murid tanpa SIM tidak membawa motor dan didorong berjalan kaki atau menggunakan angkutan umum (Langkah 6)",
+            items: [
+              { kode: "D6-D1", pic: "PIC3", nama: "Arsip surat pernyataan, data kepemilikan SIM murid", slug: "Data-kepemilikan-SIM-murid" },
+              { kode: "D6-D2", pic: "PIC3", nama: "Catatan pemeriksaan gerbang", slug: "Catatan-pemeriksaan-gerbang" },
+              { kode: "D6-D3", pic: "PIC3", nama: "Data moda transportasi murid, aturan sekolah", slug: "Data-moda-transportasi-murid" },
+              { kode: "D6-D4", pic: "PIC3", nama: "Catatan pelanggaran di SI PALAWA, surat panggilan orang tua", slug: "Catatan-SIPALAW-panggilan-ortu" }
+            ]
+          },
+          {
+            kode: "D7", prioritas: false,
+            judul: "Menguatkan disiplin dan wawasan kebangsaan melalui Pramuka, Paskibra, PMR, upacara bendera, dan kegiatan OSIS/MPK (Langkah 7)",
+            items: [
+              { kode: "D7-D1", pic: "PIC3", nama: "SK pembina, program dan jurnal latihan", slug: "SK-pembina-jurnal-latihan" },
+              { kode: "D7-D2", pic: "PIC3", nama: "Daftar anggota, program kerja", slug: "Daftar-anggota-proker-ekskul" },
+              { kode: "D7-D3", pic: "PIC3", nama: "Jadwal petugas upacara, surat tugas", slug: "Jadwal-petugas-upacara" },
+              { kode: "D7-D4", pic: "PIC3", nama: "Program kerja OSIS/MPK, piagam", slug: "Proker-OSIS-MPK-piagam" }
+            ]
+          },
+          {
+            kode: "D8", prioritas: true,
+            judul: "Membina murid berperilaku khusus secara terarah tanpa kekerasan, dengan persetujuan orang tua, kerja sama lintas pihak, dan perlindungan hak anak (Langkah 8)",
+            items: [
+              { kode: "D8-D1", pic: "PIC3", nama: "SOP disiplin positif, catatan penanganan kasus", slug: "SOP-disiplin-positif-kasus" },
+              { kode: "D8-D2", pic: "PIC3", nama: "Asesmen BK, rekap pelanggaran SI PALAWA, peta kerawanan", slug: "Asesmen-BK-peta-kerawanan" },
+              { kode: "D8-D3", pic: "PIC3", nama: "Surat persetujuan orang tua, surat koordinasi lintas instansi", slug: "Persetujuan-ortu-koordinasi" },
+              { kode: "D8-D4", pic: "PIC3", nama: "Catatan pendampingan, data kasus 2 semester terakhir", slug: "Catatan-pendampingan-2-semester" }
+            ]
+          },
+          {
+            kode: "D9", prioritas: false,
+            judul: "Menguatkan moralitas dan spiritualitas murid melalui AKPK, ibadah, pembiasaan doa, dan toleransi antarumat beragama (Langkah 9)",
+            items: [
+              { kode: "D9-D1", pic: "PIC3", nama: "Program dan jadwal AKPK per agama, daftar hadir", slug: "Program-jadwal-AKPK-agama" },
+              { kode: "D9-D2", pic: "PIC3", nama: "Jadwal ibadah, jadwal kebersihan tempat ibadah", slug: "Jadwal-ibadah-kebersihan" },
+              { kode: "D9-D3", pic: "PIC3", nama: "Tata tertib/kesepakatan kelas", slug: "Tata-tertib-kesepakatan-kelas" },
+              { kode: "D9-D4", pic: "PIC3", nama: "Notulen kegiatan bersama orang tua, catatan kasus intoleransi", slug: "Notulen-ortu-catatan-toleransi" }
+            ]
+          },
+          {
+            kode: "D10", prioritas: false,
+            judul: "Menggerakkan pemilahan dan pengolahan sampah melalui minimal satu inovasi sekolah (Zero Waste School, bank sampah, kompos, maggot, atau daur ulang)",
+            items: [
+              { kode: "D10-D1", pic: "PIC5", nama: "Daftar sarana kebersihan", slug: "Daftar-sarana-kebersihan" },
+              { kode: "D10-D2", pic: "PIC5", nama: "Aturan/SOP pemilahan, jadwal petugas kelas", slug: "SOP-pemilahan-sampah" },
+              { kode: "D10-D3", pic: "PIC5", nama: "Buku bank sampah, catatan produksi kompos", slug: "Buku-bank-sampah-kompos" },
+              { kode: "D10-D4", pic: "PIC5", nama: "Data timbangan sampah per bulan", slug: "Data-timbangan-sampah" }
+            ]
+          },
+          {
+            kode: "D11", prioritas: false,
+            judul: "Melaksanakan kegiatan bersih rutin yang menjangkau lingkungan sekolah hingga radius 100 m dan melibatkan warga sekitar",
+            items: [
+              { kode: "D11-D1", pic: "PIC5", nama: "Jadwal kerja bakti, peta zona", slug: "Jadwal-kerja-bakti-peta-zona" },
+              { kode: "D11-D2", pic: "PIC4", nama: "Daftar hadir, laporan kegiatan", slug: "Daftar-hadir-laporan-bakti" },
+              { kode: "D11-D3", pic: "PIC4", nama: "Surat koordinasi dengan RT/RW/kelurahan atau DLH", slug: "Surat-koordinasi-RTRW-DLH" }
+            ]
+          },
+          {
+            kode: "D12", prioritas: false,
+            judul: "Melaksanakan penghijauan Gerakan Green School: menanam, merawat secara terjadwal, dan memanfaatkan tanaman sebagai sumber belajar",
+            items: [
+              { kode: "D12-D1", pic: "PIC5", nama: "Rencana penghijauan, peta tanaman", slug: "Rencana-penghijauan-peta" },
+              { kode: "D12-D2", pic: "PIC5", nama: "Catatan penanaman (jumlah, jenis, tanggal)", slug: "Catatan-penanaman-pohon" },
+              { kode: "D12-D3", pic: "PIC5", nama: "Jadwal perawatan, data tanaman ditanam vs hidup", slug: "Jadwal-perawatan-tanaman" },
+              { kode: "D12-D4", pic: "PIC2", nama: "Modul ajar/projek yang memakai kebun, catatan panen", slug: "Modul-ajar-kebun-panen" }
+            ]
+          },
+          {
+            kode: "D13", prioritas: false,
+            judul: "Menerapkan diet plastik sekali pakai: aturan tertulis, kebiasaan membawa tumbler dan misting, kantin bebas plastik, dan pengurangan yang terukur",
+            items: [
+              { kode: "D13-D1", pic: "PIC3", nama: "SK/SE/tata tertib sekolah", slug: "SK-SE-diet-plastik" },
+              { kode: "D13-D2", pic: "PIC3", nama: "Rekap survei kepemilikan per kelas", slug: "Survei-tumbler-misting" },
+              { kode: "D13-D3", pic: "PIC5", nama: "Perjanjian/aturan dengan pengelola kantin", slug: "Aturan-kantin-bebas-plastik" },
+              { kode: "D13-D4", pic: "PIC5", nama: "Data timbangan sampah plastik per bulan", slug: "Data-timbangan-sampah-plastik" }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // --- STATE SESI PENGGUNA ---
+    let currentUser = null;
+    let uploadedDocs = [];
+    let activeKomponen = "ALL";
+    let layoutMode = "card";
+    let currentUploadMode = "file";
+    let currentDefaultSlug = "";
+    const loader = document.getElementById('pageLoader');
+
+    // --- JEMBATAN KOMUNIKASI KE API GOOGLE APPS SCRIPT ---
+    async function callGasApi(action, payload = {}) {
+      if (GAS_API_URL.includes("MASUKKAN_ID")) {
+        throw new Error("URL GAS_API_URL belum diisi pada file index.html!");
+      }
+
+      if (action === 'getDocuments') {
+        const res = await fetch(`${GAS_API_URL}?action=getDocuments`);
+        if (!res.ok) throw new Error("Gagal terhubung ke server Google Apps Script.");
+        return await res.json();
+      }
+
+      const res = await fetch(GAS_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, ...payload })
+      });
+      if (!res.ok) throw new Error("Gagal mengirim data ke server Google Apps Script.");
+      return await res.json();
+    }
+
+    window.onload = () => {
+      const savedSession = sessionStorage.getItem("pkks_user_session");
+      if (savedSession) {
+        currentUser = JSON.parse(savedSession);
+        initAppAfterLogin();
+      }
+
+      setInterval(() => {
+        if (currentUser &&
+            !document.getElementById('actionModal').classList.contains('show') &&
+            !document.getElementById('previewModal').classList.contains('show')) {
+          fetchData(true);
+        }
+      }, 25000);
+
+      document.getElementById('fileInput').addEventListener('change', updatePreviewFileName);
+    };
+
+    function togglePassVisibility() {
+      const inp = document.getElementById('loginPass');
+      const icon = document.getElementById('eyeIcon');
+      if (inp.type === "password") {
+        inp.type = "text";
+        icon.classList.replace("bi-eye", "bi-eye-slash");
+      } else {
+        inp.type = "password";
+        icon.classList.replace("bi-eye-slash", "bi-eye");
+      }
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const user = document.getElementById('loginUser').value.trim();
+      const pass = document.getElementById('loginPass').value.trim();
+      const btn = document.getElementById('btnLoginSubmit');
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Memeriksa Akun...';
+
+      try {
+        const res = await callGasApi('login', { username: user, password: pass });
+        if (res.status === 'success') {
+          currentUser = res.user;
+          sessionStorage.setItem("pkks_user_session", JSON.stringify(currentUser));
+          initAppAfterLogin();
+        } else {
+          Swal.fire('Login Gagal', res.message, 'error');
+        }
+      } catch (err) {
+        Swal.fire('Koneksi Gagal', err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-box-arrow-in-right me-1"></i> Masuk ke Portal';
+      }
+    });
+
+    function logoutUser() {
+      Swal.fire({
+        title: 'Keluar dari Portal?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Keluar',
+        cancelButtonText: 'Batal'
+      }).then(res => {
+        if (res.isConfirmed) {
+          sessionStorage.removeItem("pkks_user_session");
+          currentUser = null;
+          document.getElementById('loginForm').reset();
+          document.getElementById('appWrapper').classList.add('d-none');
+          document.getElementById('loginScreen').classList.remove('d-none');
+        }
+      });
+    }
+
+    function initAppAfterLogin() {
+      document.getElementById('loginScreen').classList.add('d-none');
+      document.getElementById('appWrapper').classList.remove('d-none');
+      loader.classList.remove('d-none');
+
+      applyRoleUI();
+      renderSidebar();
+      fetchData();
+    }
+
+    function applyRoleUI() {
+      const role = currentUser.role;
+      const isSupervisor = (role === 'pengawas');
+      const isAdmin = (role === 'admin');
+
+      document.getElementById('btnSetupFolders').classList.add('d-none');
+      document.getElementById('myTaskFilterBox').classList.add('d-none');
+      document.getElementById('supervisorViewToggle').classList.add('d-none');
+      document.getElementById('optVerified').classList.add('d-none');
+      document.getElementById('optClarify').classList.add('d-none');
+      document.getElementById('quickRefPanel').classList.remove('d-none');
+
+      document.getElementById('loggedUserName').innerText = currentUser.nama;
+      document.getElementById('loggedUserJabatan').innerText = currentUser.jabatan;
+      document.getElementById('userPicCodeBadge').innerText = currentUser.picKode;
+
+      const roleBadge = document.getElementById('userRoleBadge');
+
+      if (isAdmin) {
+        roleBadge.className = "badge bg-info text-dark";
+        roleBadge.innerText = "ADMINISTRATOR";
+        document.getElementById('brandSubtitle').innerText = "Suryalaya · Mode Admin";
+        document.getElementById('btnSetupFolders').classList.remove('d-none');
+        document.getElementById('pageSubtitle').innerText = "Akses penuh pengelolaan struktur folder dan seluruh bukti komponen";
+      } else if (isSupervisor) {
+        roleBadge.className = "badge bg-success";
+        roleBadge.innerText = "PENGAWAS SEKOLAH";
+        document.getElementById('brandSubtitle').innerText = "Suryalaya · Telaah Pengawas";
+        document.getElementById('quickRefPanel').classList.add('d-none');
+        document.getElementById('supervisorViewToggle').classList.remove('d-none');
+        document.getElementById('optVerified').classList.remove('d-none');
+        document.getElementById('optClarify').classList.remove('d-none');
+        document.getElementById('pageSubtitle').innerText = "Klik nama berkas untuk membuka pratinjau dokumen dan mencatat hasil telaah";
+      } else {
+        roleBadge.className = "badge bg-primary";
+        roleBadge.innerText = "TIM SEKOLAH";
+        document.getElementById('brandSubtitle').innerText = "Suryalaya · PKKS 2026";
+        document.getElementById('myTaskFilterBox').classList.remove('d-none');
+        document.getElementById('onlyMyTasksSwitch').checked = true;
+        document.getElementById('pageSubtitle').innerText = "Tarik & lepas (Drag & Drop) file langsung ke baris kode bukti tugas bidang Anda";
+      }
+    }
+
+    function setLayoutMode(mode) {
+      layoutMode = mode;
+      document.getElementById('btnViewCard').classList.toggle('active', mode === 'card');
+      document.getElementById('btnViewCard').classList.toggle('btn-primary', mode === 'card');
+      document.getElementById('btnViewCard').classList.toggle('btn-outline-primary', mode !== 'card');
+
+      document.getElementById('btnViewTable').classList.toggle('active', mode === 'table');
+      document.getElementById('btnViewTable').classList.toggle('btn-primary', mode === 'table');
+      document.getElementById('btnViewTable').classList.toggle('btn-outline-primary', mode !== 'table');
+      renderContent();
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.querySelector('.overlay').classList.toggle('show');
+    }
+
+    function generateAutoFileName(kode, slug, extraLabel, ext, existingCount, mimeType) {
+      let cleanExtra = "";
+      if (extraLabel && extraLabel.trim() !== "") {
+        cleanExtra = "-" + extraLabel.trim()
+          .replace(/[\/\\:\*\?"<>\|]/g, '')
+          .replace(/\s+/g, '-')
+          .replace(/-+/g, '-');
+      }
+
+      let dateTag = "";
+      const lowerExt = (ext || "").toLowerCase();
+      const isMedia = (mimeType && (mimeType.startsWith('image/') || mimeType.startsWith('video/'))) ||
+                      ['.jpg', '.jpeg', '.png', '.mp4', '.mov'].includes(lowerExt);
+      if (isMedia) {
+        const today = new Date().toISOString().slice(0, 10);
+        dateTag = `_${today}`;
+      }
+
+      let seqTag = "";
+      if (existingCount > 0) {
+        const nextNum = String(existingCount + 1).padStart(2, '0');
+        seqTag = `-${nextNum}`;
+      }
+
+      return `${kode}_${slug}${cleanExtra}${dateTag}${seqTag}${ext || '.pdf'}`;
+    }
+
+    function updatePreviewFileName() {
+      const kode = document.getElementById('inpKodeBukti').value;
+      const extra = document.getElementById('inpExtraLabel').value;
+      const existingCount = uploadedDocs.filter(d => d.kodeBukti === kode).length;
+
+      if (currentUploadMode === 'link') {
+        const cleanExtra = extra ? "-" + extra.trim().replace(/\s+/g, '-') : "";
+        document.getElementById('inpFormattedName').value = `${kode}_${currentDefaultSlug}${cleanExtra} (Rujukan)`;
+        return;
+      }
+
+      const files = document.getElementById('fileInput').files;
+      if (files.length > 0) {
+        const f = files[0];
+        const dotIdx = f.name.lastIndexOf('.');
+        const ext = dotIdx > 0 ? f.name.substring(dotIdx) : '.pdf';
+        const autoName = generateAutoFileName(kode, currentDefaultSlug, extra, ext, existingCount, f.type);
+        document.getElementById('inpFormattedName').value = files.length > 1 
+          ? `${autoName} (+ ${files.length - 1} file urut otomatis)` 
+          : autoName;
+      } else {
+        document.getElementById('inpFormattedName').value = generateAutoFileName(kode, currentDefaultSlug, extra, '.pdf', existingCount, '');
+      }
+    }
+
+    function renderSidebar() {
+      const menu = document.getElementById('categoryMenu');
+      const totalAllItems = countTotalItems("ALL");
+      const uploadedAllItems = countUploadedItems("ALL");
+
+      let html = `
+        <div class="menu-item ${activeKomponen === 'ALL' ? 'active' : ''}" onclick="selectKomponen('ALL')">
+          <span><i class="bi bi-grid-fill me-2"></i> Semua Komponen</span>
+          <span class="badge bg-secondary bg-opacity-50">${uploadedAllItems}/${totalAllItems}</span>
+        </div>
+      `;
+
+      PKKS_DATA.forEach(comp => {
+        const tot = countTotalItems(comp.komponenId);
+        const upl = countUploadedItems(comp.komponenId);
+        const isComplete = upl === tot && tot > 0;
+        html += `
+          <div class="menu-item ${activeKomponen === comp.komponenId ? 'active' : ''}" onclick="selectKomponen('${comp.komponenId}')">
+            <span class="text-truncate" style="max-width: 185px;" title="${comp.title}">
+              <i class="bi ${isComplete ? 'bi-check-circle-fill text-success' : 'bi-folder-fill text-warning'} me-2"></i>
+              ${comp.komponenId === '0' ? '0 · Dokumen Umum' : comp.komponenId + ' · ' + comp.title.split('· ')[1]}
+            </span>
+            <span class="badge ${isComplete ? 'bg-success' : 'bg-secondary bg-opacity-50'}">${upl}/${tot}</span>
+          </div>
+        `;
+      });
+
+      menu.innerHTML = html;
+
+      const pct = totalAllItems > 0 ? Math.round((uploadedAllItems / totalAllItems) * 100) : 0;
+      document.getElementById('overallPercent').innerText = `${pct}%`;
+      document.getElementById('overallBar').style.width = `${pct}%`;
+      document.getElementById('overallCount').innerText = `${uploadedAllItems} dari ${totalAllItems} dokumen`;
+    }
+
+    function renderQuickReferences() {
+      if (!currentUser || currentUser.role === 'pengawas') return;
+      const refContainer = document.getElementById('quickRefList');
+      const folder0Docs = uploadedDocs.filter(d => d.kodeBukti.startsWith('0-') && d.size !== 'Tautan');
+
+      if (folder0Docs.length === 0) {
+        refContainer.innerHTML = `<span class="text-muted small fst-italic">Belum ada dokumen Folder 0 yang diunggah. Unggah KOSP/RKAS/Rapor Pendidikan di Folder 0 agar tim dapat menyalin tautannya di sini.</span>`;
+        return;
+      }
+
+      refContainer.innerHTML = folder0Docs.map(doc => `
+        <button class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" 
+                onclick="copyQuickLink('${doc.url}', '${doc.name}')" title="Klik untuk menyalin tautan">
+          <i class="bi bi-clipboard-check text-primary"></i>
+          <span class="fw-bold">${doc.kodeBukti}</span>
+          <span class="text-truncate" style="max-width: 140px;">${doc.name.replace(doc.kodeBukti + '_', '')}</span>
+        </button>
+      `).join('');
+    }
+
+    function copyQuickLink(url, name) {
+      navigator.clipboard.writeText(url).then(() => {
+        Swal.fire({
+          toast: true, position: 'top-end', icon: 'success',
+          title: `Tautan ${name} disalin!`,
+          text: 'Silakan tempel pada tab Tautan Rujukan di butir terkait.',
+          showConfirmButton: false, timer: 3000
+        });
+      });
+    }
+
+    function countTotalItems(komponenId) {
+      let count = 0;
+      PKKS_DATA.forEach(c => {
+        if (komponenId === "ALL" || c.komponenId === komponenId) {
+          c.butirs.forEach(b => count += b.items.length);
+        }
+      });
+      return count;
+    }
+
+    function countUploadedItems(komponenId) {
+      const uploadedCodes = new Set(uploadedDocs.map(d => d.kodeBukti));
+      let count = 0;
+      PKKS_DATA.forEach(c => {
+        if (komponenId === "ALL" || c.komponenId === komponenId) {
+          c.butirs.forEach(b => {
+            b.items.forEach(item => {
+              if (uploadedCodes.has(item.kode)) count++;
+            });
+          });
+        }
+      });
+      return count;
+    }
+
+    function selectKomponen(id) {
+      activeKomponen = id;
+      if (id === "ALL") {
+        document.getElementById('pageTitle').innerText = "Semua Komponen PKKS · " + SCHOOL_NAME;
+      } else {
+        const comp = PKKS_DATA.find(c => c.komponenId === id);
+        document.getElementById('pageTitle').innerText = comp.title + " · " + SCHOOL_NAME;
+      }
+      renderSidebar();
+      renderContent();
+      if (window.innerWidth < 992) toggleSidebar();
+    }
+
+    async function fetchData(silent = false) {
+      try {
+        const data = await callGasApi('getDocuments');
+        uploadedDocs = Array.isArray(data) ? data : [];
+        renderSidebar();
+        renderQuickReferences();
+        renderContent();
+      } catch (err) {
+        if (!silent) Swal.fire('Gagal Memuat Data', err.message, 'error');
+      } finally {
+        if (!silent) loader.classList.add('d-none');
+      }
+    }
+
+    function getStatusTelaahBadge(status) {
+      if (status === 'Sesuai') return '<span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Sesuai</span>';
+      if (status === 'Perlu Klarifikasi') return '<span class="badge bg-warning text-dark"><i class="bi bi-exclamation-triangle me-1"></i>Klarifikasi</span>';
+      if (status === 'Belum Lengkap') return '<span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>Belum Lengkap</span>';
+      return '<span class="badge bg-light text-secondary border">Belum Ditelaah</span>';
+    }
+
+    function renderContent() {
+      if (!currentUser) return;
+      const isSupervisor = (currentUser.role === 'pengawas');
+      const isTim = (currentUser.role === 'tim');
+
+      const container = document.getElementById('contentContainer');
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      const statusFilter = document.getElementById('statusFilter').value;
+      const onlyMyTasks = isTim && document.getElementById('onlyMyTasksSwitch').checked;
+
+      if (isSupervisor && layoutMode === 'table') {
+        renderSupervisorTable(container, search, statusFilter);
+        return;
+      }
+
+      let html = "";
+
+      PKKS_DATA.forEach(comp => {
+        if (activeKomponen !== "ALL" && comp.komponenId !== activeKomponen) return;
+
+        comp.butirs.forEach(butir => {
+          if (statusFilter === "priority" && !butir.prioritas) return;
+
+          const filteredItems = butir.items.filter(item => {
+            if (onlyMyTasks && item.pic !== currentUser.picKode) return false;
+
+            const matchedDocs = uploadedDocs.filter(d => d.kodeBukti === item.kode);
+            const isUploaded = matchedDocs.length > 0;
+
+            if (statusFilter === "uploaded" && !isUploaded) return false;
+            if (statusFilter === "missing" && isUploaded) return false;
+            if (statusFilter === "verified" && !matchedDocs.some(d => d.statusTelaah === 'Sesuai')) return false;
+            if (statusFilter === "clarify" && !matchedDocs.some(d => d.statusTelaah === 'Perlu Klarifikasi')) return false;
+
+            return item.kode.toLowerCase().includes(search) ||
+                   item.nama.toLowerCase().includes(search) ||
+                   butir.judul.toLowerCase().includes(search) ||
+                   butir.kode.toLowerCase().includes(search);
+          });
+
+          if (filteredItems.length === 0) return;
+
+          html += `
+            <div class="butir-card">
+              <div class="butir-header d-flex flex-wrap justify-content-between align-items-start gap-2">
+                <div>
+                  <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                    <span class="badge bg-dark">${butir.kode === '0' ? 'FOLDER 0' : 'BUTIR ' + butir.kode}</span>
+                    <span class="text-muted small"><i class="bi bi-folder2"></i> ${comp.folderName}${butir.kode !== '0' ? '/' + butir.kode : ''}</span>
+                    ${butir.prioritas ? '<span class="priority-badge">◆ Butir Utama</span>' : ''}
+                  </div>
+                  <h6 class="fw-bold mb-0 text-dark" style="line-height: 1.4;">${butir.judul}</h6>
+                </div>
+              </div>
+              <div>
+                ${filteredItems.map(item => {
+                  const files = uploadedDocs.filter(d => d.kodeBukti === item.kode);
+                  const isDone = files.length > 0;
+                  const safeNama = item.nama.replace(/'/g, "\\'");
+                  const itemPicInfo = PIC_PROFILES[item.pic] || { label: "Tim PKKS" };
+
+                  const dragHandlers = isSupervisor ? '' : `
+                    ondragover="handleDragOver(event, this)"
+                    ondragleave="handleDragLeave(this)"
+                    ondrop="handleDrop(event, this, '${item.kode}', '${safeNama}', '${item.slug}', '${comp.folderName}', '${butir.kode}')"
+                  `;
+
+                  return `
+                    <div class="bukti-row d-flex flex-wrap justify-content-between align-items-center gap-3" ${dragHandlers}>
+                      <div class="d-flex align-items-start gap-3" style="flex: 1; min-width: 260px;">
+                        <div class="mt-1">
+                          ${isDone 
+                            ? '<i class="bi bi-check-square-fill text-success fs-5"></i>' 
+                            : '<i class="bi bi-square text-secondary fs-5"></i>'}
+                        </div>
+                        <div class="w-100">
+                          <div class="d-flex flex-wrap align-items-center gap-2">
+                            <span class="fw-bold text-primary small">${item.kode}</span>
+                            ${!isSupervisor ? `<span class="pic-badge"><i class="bi bi-person-fill"></i> ${itemPicInfo.label}</span>` : ''}
+                            <span class="fw-medium text-dark">${item.nama}</span>
+                          </div>
+                          ${files.map(f => `
+                            <div class="mt-1 d-inline-flex flex-wrap align-items-center gap-2 bg-success bg-opacity-10 border border-success border-opacity-25 rounded px-2 py-1 me-2">
+                              <i class="bi ${f.size === 'Tautan' ? 'bi-link-45deg text-primary' : 'bi-file-earmark-check text-success'}"></i>
+                              <a href="javascript:void(0)" onclick="openPreviewModal('${f.id}')" class="text-decoration-none fw-semibold text-dark small">
+                                ${f.name}
+                              </a>
+                              <span class="text-muted" style="font-size: 10px;">(${f.size} • ${f.date})</span>
+                              ${!isSupervisor ? `
+                                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25" style="font-size: 10px;">
+                                  <i class="bi bi-person"></i> ${f.uploader}
+                                </span>` : ''}
+                              ${isSupervisor || f.statusTelaah !== 'Belum Ditelaah' ? getStatusTelaahBadge(f.statusTelaah) : ''}
+                              ${f.catatanPengawas ? `<span class="badge bg-warning bg-opacity-25 text-dark border border-warning" style="font-size: 10px;"><i class="bi bi-chat-left-text"></i> ${f.catatanPengawas}</span>` : ''}
+                              ${!isSupervisor ? `
+                                <button class="btn btn-link p-0 text-danger ms-1" title="Hapus" onclick="deleteDoc('${f.id}', '${f.driveId}', ${f.size === 'Tautan'})">
+                                  <i class="bi bi-x-circle"></i>
+                                </button>` : ''}
+                            </div>
+                          `).join('')}
+                        </div>
+                      </div>
+
+                      <div class="d-flex align-items-center gap-2">
+                        ${isSupervisor ? (
+                          isDone 
+                            ? `<button class="btn btn-sm btn-outline-success rounded-pill px-3" onclick="openPreviewModal('${files[0].id}')">
+                                 <i class="bi bi-eye me-1"></i> Telaah Berkas
+                               </button>`
+                            : `<span class="badge bg-light text-muted border">Belum Diunggah</span>`
+                        ) : `
+                          <span class="text-muted d-none d-xl-inline" style="font-size: 11px;">Seret file ke sini atau</span>
+                          <button class="btn btn-sm ${isDone ? 'btn-outline-primary' : 'btn-primary'} rounded-pill px-3" 
+                            onclick="openActionModal('${item.kode}', '${safeNama}', '${item.slug}', '${comp.folderName}', '${butir.kode}')">
+                            <i class="bi bi-plus-lg me-1"></i> ${isDone ? 'Tambah / Tautan' : 'Unggah Bukti'}
+                          </button>
+                        `}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        });
+      });
+
+      container.innerHTML = html || `
+        <div class="text-center py-5 bg-white rounded-3 border">
+          <i class="bi bi-search text-muted opacity-25" style="font-size: 3rem;"></i>
+          <h6 class="fw-bold text-secondary mt-2">Tidak ada item bukti yang cocok</h6>
+          <p class="text-muted small mb-0">Ubah kata kunci pencarian atau matikan filter tugas bidang saya.</p>
+        </div>
+      `;
+    }
+
+    function renderSupervisorTable(container, search, statusFilter) {
+      let rows = [];
+      let rowNum = 1;
+
+      PKKS_DATA.forEach(comp => {
+        if (activeKomponen !== "ALL" && comp.komponenId !== activeKomponen) return;
+        comp.butirs.forEach(butir => {
+          if (statusFilter === "priority" && !butir.prioritas) return;
+          butir.items.forEach(item => {
+            const files = uploadedDocs.filter(d => d.kodeBukti === item.kode);
+            const isUploaded = files.length > 0;
+
+            if (statusFilter === "uploaded" && !isUploaded) return;
+            if (statusFilter === "missing" && isUploaded) return;
+            if (statusFilter === "verified" && !files.some(d => d.statusTelaah === 'Sesuai')) return;
+            if (statusFilter === "clarify" && !files.some(d => d.statusTelaah === 'Perlu Klarifikasi')) return;
+
+            if (search && !(item.kode.toLowerCase().includes(search) || item.nama.toLowerCase().includes(search))) return;
+
+            rows.push(`
+              <tr>
+                <td class="text-center">${rowNum++}</td>
+                <td class="fw-bold text-primary">${item.kode} ${butir.prioritas ? '<span class="text-warning">◆</span>' : ''}</td>
+                <td>${item.nama}</td>
+                <td>
+                  ${isUploaded ? files.map(f => `
+                    <div class="mb-1">
+                      <a href="javascript:void(0)" onclick="openPreviewModal('${f.id}')" class="fw-semibold text-decoration-none">
+                        <i class="bi bi-file-earmark-pdf text-danger me-1"></i>${f.name}
+                      </a>
+                    </div>
+                  `).join('') : '<span class="text-muted fst-italic small">Belum diunggah</span>'}
+                </td>
+                <td>
+                  ${isUploaded ? files.map(f => getStatusTelaahBadge(f.statusTelaah)).join('<br>') : '-'}
+                </td>
+                <td class="small text-muted">
+                  ${isUploaded ? files.map(f => f.catatanPengawas || '-').join('<br>') : '-'}
+                </td>
+              </tr>
+            `);
+          });
+        });
+      });
+
+      container.innerHTML = `
+        <div class="bg-white rounded-3 border shadow-sm overflow-hidden">
+          <div class="p-3 bg-light border-bottom d-flex justify-content-between align-items-center">
+            <span class="fw-bold text-dark"><i class="bi bi-table me-2"></i>00_Daftar-Isi-Bukti PKKS · ${SCHOOL_NAME}</span>
+            <button class="btn btn-sm btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer me-1"></i> Cetak Daftar Isi</button>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 small">
+              <thead class="table-dark">
+                <tr>
+                  <th style="width: 50px;" class="text-center">No</th>
+                  <th style="width: 100px;">Kode Bukti</th>
+                  <th>Uraian Dokumen Instrumen</th>
+                  <th>Nama Berkas / Pratinjau</th>
+                  <th style="width: 130px;">Status Telaah</th>
+                  <th>Catatan Pengawas</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.join('') || '<tr><td colspan="6" class="text-center py-4 text-muted">Tidak ada data.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openPreviewModal(docId) {
+      const doc = uploadedDocs.find(d => d.id === docId);
+      if (!doc) return;
+
+      document.getElementById('prevKode').innerText = doc.kodeBukti;
+      document.getElementById('prevTitle').innerText = doc.name;
+      document.getElementById('prevExternalBtn').href = doc.url;
+
+      const previewUrl = doc.driveId 
+        ? `https://drive.google.com/file/d/${doc.driveId}/preview` 
+        : doc.url;
+      document.getElementById('drivePreviewFrame').src = previewUrl;
+
+      if (currentUser && currentUser.role === 'pengawas') {
+        document.getElementById('supervisorReviewBar').classList.remove('d-none');
+        document.getElementById('revDocId').value = doc.id;
+        document.getElementById('revStatus').value = (doc.statusTelaah && doc.statusTelaah !== 'Belum Ditelaah') ? doc.statusTelaah : 'Sesuai';
+        document.getElementById('revNote').value = doc.catatanPengawas || '';
+      } else {
+        document.getElementById('supervisorReviewBar').classList.add('d-none');
+      }
+
+      new bootstrap.Modal(document.getElementById('previewModal')).show();
+    }
+
+    async function submitSupervisorReview() {
+      const docId = document.getElementById('revDocId').value;
+      const statusTelaah = document.getElementById('revStatus').value;
+      const catatan = document.getElementById('revNote').value.trim();
+      const btn = document.getElementById('btnSaveReview');
+
+      btn.disabled = true;
+      btn.innerText = "Menyimpan...";
+
+      try {
+        const res = await callGasApi('saveSupervisorNote', { docId, statusTelaah, catatanPengawas: catatan });
+        if (res.status === 'success') {
+          const target = uploadedDocs.find(d => d.id === docId);
+          if (target) {
+            target.statusTelaah = statusTelaah;
+            target.catatanPengawas = catatan;
+          }
+          renderContent();
+          Swal.fire({
+            toast: true, position: 'top-end', icon: 'success',
+            title: 'Catatan telaah disimpan!', showConfirmButton: false, timer: 2500
+          });
+        } else {
+          Swal.fire('Gagal', res.message, 'error');
+        }
+      } catch (err) {
+        Swal.fire('Error', err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-check-lg me-1"></i> Simpan Telaah';
+      }
+    }
+
+    function handleDragOver(e, el) {
+      if (!currentUser || currentUser.role === 'pengawas') return;
+      e.preventDefault();
+      el.classList.add('drag-over');
+    }
+
+    function handleDragLeave(el) {
+      el.classList.remove('drag-over');
+    }
+
+    function handleDrop(e, el, kode, nama, slug, komponenFolder, butirKode) {
+      if (!currentUser || currentUser.role === 'pengawas') return;
+      e.preventDefault();
+      el.classList.remove('drag-over');
+      const droppedFiles = e.dataTransfer.files;
+      if (droppedFiles.length > 0) {
+        openActionModal(kode, nama, slug, komponenFolder, butirKode, droppedFiles);
+      }
+    }
+
+    function openActionModal(kode, nama, slug, komponenFolder, butirKode, preloadedFiles = null) {
+      if (!currentUser || currentUser.role === 'pengawas') return;
+      currentDefaultSlug = slug;
+      document.getElementById('buktiForm').reset();
+      document.getElementById('modalKodeBadge').innerText = kode;
+      document.getElementById('modalUploaderBadge').innerText = currentUser.nama;
+      document.getElementById('modalDokumenTitle').innerText = nama;
+      document.getElementById('inpKodeBukti').value = kode;
+      document.getElementById('inpKomponenFolder').value = komponenFolder;
+      document.getElementById('inpButirKode').value = butirKode;
+      
+      switchMode('file');
+
+      if (preloadedFiles && preloadedFiles.length > 0) {
+        document.getElementById('fileInput').files = preloadedFiles;
+      }
+      updatePreviewFileName();
+
+      new bootstrap.Modal(document.getElementById('actionModal')).show();
+    }
+
+    function switchMode(mode) {
+      currentUploadMode = mode;
+      const tabFile = document.getElementById('tabFile');
+      const tabLink = document.getElementById('tabLink');
+      const fileSec = document.getElementById('fileSection');
+      const linkSec = document.getElementById('linkSection');
+
+      if (mode === 'file') {
+        tabFile.classList.add('active');
+        tabLink.classList.remove('active');
+        fileSec.classList.remove('d-none');
+        linkSec.classList.add('d-none');
+      } else {
+        tabLink.classList.add('active');
+        tabFile.classList.remove('active');
+        linkSec.classList.remove('d-none');
+        fileSec.classList.add('d-none');
+      }
+      updatePreviewFileName();
+    }
+
+    document.getElementById('buktiForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      if (!currentUser || currentUser.role === 'pengawas') return;
+
+      const kodeBukti = document.getElementById('inpKodeBukti').value;
+      const komponenFolder = document.getElementById('inpKomponenFolder').value;
+      const butirKode = document.getElementById('inpButirKode').value;
+      const extraLabel = document.getElementById('inpExtraLabel').value.trim();
+      const keterangan = document.getElementById('inpKeterangan').value.trim();
+      const uploaderName = currentUser.nama;
+
+      const btn = document.getElementById('btnSubmit');
+      const btnClose = document.getElementById('btnCloseModal');
+      btn.disabled = true;
+      btnClose.disabled = true;
+
+      try {
+        if (currentUploadMode === 'link') {
+          const url = document.getElementById('linkInput').value.trim();
+          const formattedFileName = document.getElementById('inpFormattedName').value.trim();
+          if (!url) throw new Error("Silakan masukkan tautan Google Drive yang valid.");
+
+          const res = await callGasApi('saveReferenceLink', {
+            kodeBukti, komponenFolder, butirKode, formattedFileName, url, uploader: uploaderName, keterangan
+          });
+          if (res.status !== 'success') throw new Error(res.message);
+
+          finishSuccess("Tautan rujukan berhasil dicatat!");
+          return;
+        }
+
+        const files = document.getElementById('fileInput').files;
+        if (files.length === 0) throw new Error("Silakan pilih berkas yang akan diunggah.");
+
+        const progressBox = document.getElementById('progressContainer');
+        const bar = document.getElementById('progressBar');
+        const txtStatus = document.getElementById('progressStatus');
+        const txtPercent = document.getElementById('progressPercent');
+
+        progressBox.classList.remove('d-none');
+        const baseExistingCount = uploadedDocs.filter(d => d.kodeBukti === kodeBukti).length;
+
+        for (let idx = 0; idx < files.length; idx++) {
+          const file = files[idx];
+          const dotIdx = file.name.lastIndexOf('.');
+          const ext = dotIdx > 0 ? file.name.substring(dotIdx) : '.pdf';
+
+          const targetFileName = (files.length === 1)
+            ? document.getElementById('inpFormattedName').value.trim()
+            : generateAutoFileName(kodeBukti, currentDefaultSlug, extraLabel, ext, baseExistingCount + idx, file.type);
+
+          txtStatus.innerText = `(${idx + 1}/${files.length}) Membaca ${file.name}...`;
+
+          const base64 = await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onload = (ev) => resolve(ev.target.result.split(',')[1]);
+            reader.readAsDataURL(file);
+          });
+
+          const CHUNK_SIZE = 256 * 1024;
+          const totalChunks = Math.ceil(base64.length / CHUNK_SIZE);
+
+          const startRes = await callGasApi('processChunk', { type: 'start' });
+          if (startRes.status !== 'success') throw new Error(startRes.message);
+          const tempId = startRes.tempId;
+
+          for (let c = 0; c < totalChunks; c++) {
+            const start = c * CHUNK_SIZE;
+            const end = Math.min(start + CHUNK_SIZE, base64.length);
+            const chunk = base64.substring(start, end);
+
+            const appendRes = await callGasApi('processChunk', {
+              type: 'append', tempId: tempId, data: chunk
+            });
+            if (appendRes.status !== 'success') throw new Error(appendRes.message);
+
+            const pct = Math.round(((c + 1) / totalChunks) * 100);
+            bar.style.width = `${pct}%`;
+            txtPercent.innerText = `${pct}%`;
+            txtStatus.innerText = `(${idx + 1}/${files.length}) Mengunggah ${targetFileName}...`;
+          }
+
+          txtStatus.innerText = `Menyimpan ${targetFileName}...`;
+          const finishRes = await callGasApi('processChunk', {
+            type: 'finish',
+            tempId: tempId,
+            mimeType: file.type,
+            name: file.name,
+            formattedFileName: targetFileName,
+            kodeBukti: kodeBukti,
+            komponenFolder: komponenFolder,
+            butirKode: butirKode,
+            uploader: uploaderName,
+            keterangan: keterangan
+          });
+          if (finishRes.status !== 'success') throw new Error(finishRes.message);
+        }
+
+        progressBox.classList.add('d-none');
+        bar.style.width = '0%';
+        finishSuccess(`${files.length} berkas berhasil dinamai otomatis dan disimpan di ${komponenFolder}!`);
+
+      } catch (err) {
+        Swal.fire('Gagal', err.message, 'error');
+        btn.disabled = false;
+        btnClose.disabled = false;
+        document.getElementById('progressContainer').classList.add('d-none');
+      }
+    });
+
+    function finishSuccess(msg) {
+      document.getElementById('btnSubmit').disabled = false;
+      document.getElementById('btnCloseModal').disabled = false;
+      bootstrap.Modal.getInstance(document.getElementById('actionModal')).hide();
+      Swal.fire('Berhasil!', msg, 'success');
+      loader.classList.remove('d-none');
+      fetchData();
+    }
+
+    function setupFolders() {
+      if (!currentUser || currentUser.role !== 'admin') return;
+      Swal.fire({
+        title: 'Buat Struktur Folder PKKS?',
+        text: `Sistem akan membuat Folder 00 hingga Folder D beserta seluruh subfolder butir (A1-D13) untuk ${SCHOOL_NAME} di dalam Folder Induk Google Drive Anda.`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Buat Sekarang',
+        cancelButtonText: 'Batal'
+      }).then(async res => {
+        if (res.isConfirmed) {
+          document.getElementById('loaderText').innerText = "Membuat struktur folder Google Drive PKKS...";
+          loader.classList.remove('d-none');
+          try {
+            const r = await callGasApi('initializeAllFolders');
+            if (r.status === 'success') Swal.fire('Selesai!', r.message, 'success');
+            else Swal.fire('Gagal', r.message, 'error');
+          } catch (err) {
+            Swal.fire('Error', err.message, 'error');
+          } finally {
+            loader.classList.add('d-none');
+          }
+        }
+      });
+    }
+
+    function deleteDoc(id, driveId, isLinkOnly) {
+      if (!currentUser || currentUser.role === 'pengawas') return;
+      Swal.fire({
+        title: 'Hapus Bukti Ini?',
+        text: isLinkOnly ? "Tautan rujukan akan dihapus dari daftar." : "Berkas akan dipindahkan ke Sampah Google Drive dan dihapus dari daftar.",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        confirmButtonText: 'Hapus',
+        cancelButtonText: 'Batal'
+      }).then(async res => {
+        if (res.isConfirmed) {
+          loader.classList.remove('d-none');
+          try {
+            await callGasApi('deleteDocument', { docId: id, driveId, isLinkOnly });
+            uploadedDocs = uploadedDocs.filter(d => d.id !== id);
+            renderSidebar();
+            renderQuickReferences();
+            renderContent();
+            Swal.fire('Terhapus', 'Data bukti telah diperbarui.', 'success');
+          } catch (err) {
+            Swal.fire('Error', err.message, 'error');
+          } finally {
+            loader.classList.add('d-none');
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>
